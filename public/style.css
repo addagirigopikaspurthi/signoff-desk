@@ -369,3 +369,13 @@ dialog,
     display: none;
   }
 }
+.history {
+  flex: 1 0 100%;
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.history summary {
+  cursor: pointer;
+}

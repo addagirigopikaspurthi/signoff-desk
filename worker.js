@@ -1,5 +1,9 @@
 import { DurableObject } from "cloudflare:workers";
-const json = Response.json.bind(Response);
+const json = (value, options = {}) =>
+  Response.json(value, {
+    ...options,
+    headers: { "Cache-Control": "no-store" },
+  });
 const hash = async (s) =>
   Array.from(
     new Uint8Array(
@@ -193,7 +197,33 @@ export class Desk extends DurableObject {
           "Explain the change you need.",
         );
         row.status = b.action;
+        if (row.status === "Changes requested") {
+          // Keep earlier terms in owner-only storage. Never return them on a client link.
+          const historyKey = "revisions:" + row.id;
+          row.hasRevisions = true;
+          const { amount, currency, scope, timeline, by, note, title, client } =
+            row;
+          db.put(
+            historyKey,
+            [
+              {
+                amount,
+                currency,
+                scope,
+                timeline,
+                by,
+                note,
+                title,
+                client,
+                updated: Date.now(),
+              },
+              ...(db.get(historyKey) || []),
+            ].slice(0, 10),
+          );
+        }
       } else {
+        if (b.action === "history")
+          return json(db.get("revisions:" + row.id) || []);
         check(
           row.version === b.version,
           "This order changed. Refresh before continuing.",

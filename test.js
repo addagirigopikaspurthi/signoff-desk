@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 const base =
   process.env.BASE_URL || "https://signoff-desk.voloplay.workers.dev";
 const browser = await chromium.launch({ channel: "chrome" });
@@ -9,30 +11,19 @@ try {
   });
   owner.on("pageerror", console.error);
   owner.setDefaultTimeout(16000);
-  await owner.goto(base);
-  await owner.locator("nav button").last().click();
+  await owner.goto(base + "/#connect");
   const url = await owner.locator("#link").inputValue();
   await owner.getByText("Close", { exact: true }).click();
   await owner.screenshot({ path: "qa-home.png" });
-  let id = 0;
-  async function rpc(method, params = {}) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json, text/event-stream",
-      },
-      body: JSON.stringify({ jsonrpc: "2.0", method, params, id: ++id }),
-    });
-    const body = await res.text();
-    assert.equal(res.status, 200, body.slice(0, 200));
-    return JSON.parse(body).result;
-  }
-  assert.ok(
-    (await rpc("initialize", { protocolVersion: "2025-11-25" })).capabilities
-      .tools,
+  await owner.locator("nav button").last().click();
+  const sdk = new Client({ name: "signoff-check", version: "1.0.0" });
+  await sdk.connect(new StreamableHTTPClientTransport(new URL(url)));
+  await sdk.ping();
+  const name = "create_change_order";
+  assert.deepEqual(
+    (await sdk.listTools()).tools.map((t) => t.name),
+    [name],
   );
-  const name = (await rpc("tools/list")).tools[0].name;
   const data = {
     client: "Northline Studio",
     title: "Campaign formats",
@@ -42,10 +33,13 @@ try {
     timeline: "Two business days",
   };
   assert.ok(
-    (await rpc("tools/call", { name, arguments: { ...data, amount: -1 } }))
-      .isError,
+    (await sdk.callTool({ name, arguments: { ...data, amount: -1 } })).isError,
   );
-  assert.ok(!(await rpc("tools/call", { name, arguments: data })).isError);
+  const result = await sdk.callTool({ name, arguments: data });
+  assert.ok(!result.isError);
+  assert.ok(result.content[0].text.includes(base + "/#order/"));
+  await sdk.close();
+  await owner.locator("dialog").waitFor({ state: "hidden" });
   console.log(
     "MCP initialize, discovery, fee validation and draft creation passed",
   );
@@ -71,8 +65,11 @@ try {
   await client.screenshot({ path: "qa-review.png", fullPage: true });
   await client.getByText("Request changes").click();
   await client.getByText("Print record").waitFor();
-  await owner.reload();
-  await owner.getByText("Changes requested", { exact: true }).last().click();
+  await owner.bringToFront();
+  await owner
+    .locator("dialog")
+    .getByText(/Feedback from Test Client/)
+    .waitFor();
   await owner
     .locator("[name=scope]")
     .fill("Two extra exports, source file and one revision");
@@ -97,6 +94,39 @@ try {
   await owner.reload();
   await owner.locator(".row .Approved").waitFor();
   await owner.screenshot({ path: "qa-approved.png" });
+  await owner.locator(".row").click();
+  await owner.getByText("Revision history").click();
+  await owner
+    .locator(".history")
+    .getByText(/Include source file/)
+    .waitFor();
+  const record = await (
+    await fetch(base + "/review/" + space, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: order, token, action: "view" }),
+    })
+  ).json();
+  assert.equal(record.amount, 475);
+  assert.equal(record.status, "Approved");
+  assert.ok(!JSON.stringify(record).includes("Include source file"));
+  await owner.getByText("Close", { exact: true }).click();
+  await owner.getByText("Workspace", { exact: true }).click();
+  const recovery = await owner.locator("#link").inputValue();
+  const other = await browser.newPage({
+    viewport: { width: 375, height: 812 },
+  });
+  await other.goto(base);
+  await other.getByText("Try a sample").waitFor();
+  assert.equal(await other.locator(".row").count(), 0);
+  await other.goto(recovery);
+  await other.locator(".row .Approved").waitFor();
+  assert.ok(
+    await other.evaluate(() => document.body.scrollWidth <= innerWidth),
+  );
+  console.log(
+    "Owner revision history, client privacy, workspace isolation and mobile recovery passed",
+  );
   console.log(
     "Edit, mobile review, revision, expired link, approval, duplicate rejection and persisted status passed",
   );

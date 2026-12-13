@@ -1,35 +1,51 @@
-# A. Spurthi · Signoff Desk
+# Signoff Desk · A. Spurthi
 
-Aim for 4 minutes 20 seconds. Connect Claude before recording. Hide private links and personal notifications. Keep the live app open beside a new Claude chat. Use your own voice. Replace the bracketed background with one true sentence.
+Target 4 minutes 20 seconds including clicks. Stop by 4:45. Read only the spoken paragraphs. The headings and italic directions are recording cues. Use a fresh browser profile and connect Claude before recording. Hide private links, notifications and unrelated tabs. Use fictional client details.
 
-## 0:00–0:30 · Introduction
+## 0:00–0:30 · Founder
 
-Hi, I’m A. Spurthi, founder of Signoff Desk. [Give your actual background and one relevant project.] Imagine your client says, “Can you just make two more versions?” It sounds like a small request. Then you invoice them, and they thought it was included. I built a way to settle that question before either person loses time or trust.
+Hi, I’m A. Spurthi, founder of Signoff Desk. I’m studying Computer Science and Engineering at SRM Institute of Science and Technology. I’m interested in machine learning and full-stack development. For this project, I wanted to answer a simple question. Once Claude finishes writing, what still needs to happen for someone to get paid for their work?
 
-## 0:30–1:00 · Best work
+## 0:30–1:00 · Proof
 
-Show the deployed test output or run npm test before recording and keep the results visible.
+*Show the passing test output beside the approved order. Keep the private links off screen.*
 
-The part I’m proudest of is what happens when someone changes their mind. We tested two browsers against the deployed service with a fictional client. We changed a $450 draft to $475, requested a revision and approved it. The old link stopped working, the second decision was rejected, and the approval survived a reload. Those are live software tests. No customer revenue is implied.
+The part I’m proudest of is how Signoff Desk handles a client changing their mind. I tested the deployed app using the official MCP client and separate browser sessions. I changed a fictional order from 450 to 475 dollars, requested a revision and approved the new terms. The old link stopped working, a second decision was rejected, and the approval survived a reload.
 
-## 1:00–1:45 · Why this business
+## 1:00–1:45 · Why people would pay
 
-I’m starting with independent designers selling fixed-price campaigns. They can already ask Claude to write a polite reply. But when a client opens an old email, how do they know which version to approve? Signoff Desk gives them one active decision page. The designer controls the terms, the client needs no account, and both can see the result after the conversation ends. I’d measure repeat use by how many designers send a second order within thirty days.
+Imagine a freelance designer has just finished a fixed-price campaign. The client says, “Can you also make this work for Stories and LinkedIn?” The designer hears two more deliverables. The client might hear a small favor. If they wait until invoicing to discuss the difference, someone’s going to be surprised.
 
-## 1:45–3:35 · Live demonstration
+Claude can write a clear proposal. The client still needs somewhere to review it, ask for changes and approve the right version. Signoff Desk gives them one link that works on a phone, without a login, even after the chat closes.
 
-Type this in Claude on camera and approve the tool call.
+## 1:45–3:35 · Live demo
 
-> Use Signoff Desk to draft a change order for Northline Studio. Two new campaign sizes, Stories and LinkedIn. Two exports, one revision, no new concepts. USD 450 total. Add two working days after approval.
+*Type this in Claude on camera. Allow the tool call.*
 
-Point out the tool call. Switch to the connected browser and open the new MCP row.
+> Use Signoff Desk to draft a change order for Northline Studio. Add Stories and LinkedIn formats, two exports and one revision. Exclude new concepts. USD 450 total. Add two working days after approval.
 
-Claude wrote the scope. The app saved it privately. I’ll change the fee to $475 and clarify that the deadline starts after approval. Nothing goes to the client until I create and share a link.
+*Switch to the connected desk. Open the MCP draft.*
 
-Create the link. Open Preview, enter a fictional name and approve. Return to the dashboard, close the dialog and reload. Open the approved record.
+Here’s the draft Claude created. It has the client, extra work, price and schedule. Claude can only create a draft. I decide what the client sees.
 
-The fee is locked and the decision is printable. If they had asked for changes, I could issue a revision and retire the previous link. The name comes from the person holding the link. We don’t verify their identity or take payment.
+*Change the fee to 475 and create the client link. Open Preview.*
 
-## 3:35–4:20 · Business model
+I’m updating the price to 475 dollars. Now I’ll open the same page the client receives. They can see what’s included and how the deadline changes.
 
-I’d test $9 a month per designer. We pay zero for model calls. At 100 accounts, a planned $10 monthly hosting budget works out to ten cents each before support and payment fees. That’s a budget assumption. For the first hundred customers, I’d offer 500 personal scope reviews, aiming for 40 paid conversions, then run ten community workshops aiming for six new subscribers each. My year-one target is 100 active subscribers, or $900 monthly recurring revenue. By year three, 1,000 subscribers would mean $9,000 monthly. The first milestone is getting designers to pay a second month.
+*Enter a fictional name, type “Please include the source file” and choose Request changes. Return to the desk.*
+
+The feedback is right here in the editor. I’ll include the source file at the same price and issue a revised link.
+
+*Edit the scope. Create the new link and open Preview. Enter the name and approve. Return to the desk.*
+
+Now the decision is locked. I can see what changed in revision history, and the client can print the approved terms. This records a decision. It doesn’t collect payment.
+
+## 3:35–4:20 · Money
+
+I’d test nine dollars a month per designer. The customer uses their own Claude plan, so our model cost is zero. At a hundred paying accounts, a ten-dollar monthly hosting budget would mean ten cents per account before support and payment fees.
+
+For the first hundred customers, I’d offer five hundred designers a personal scope review, aiming for forty conversions. Then I’d run ten community workshops, targeting six new subscribers each.
+
+My year-one target is a hundred active subscribers, or nine hundred dollars in monthly recurring revenue. By year three, a thousand would mean nine thousand dollars a month. The first sign that this works is a designer coming back for their second order.
+
+*Recording check. The commercial numbers are assumptions. The test client is fictional. Confirm your background and name pronunciation before recording. Keep the final footage under five minutes.*

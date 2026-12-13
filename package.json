@@ -12,6 +12,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "playwright-core": "^1.66.0",
     "prettier": "^3.10.2",
     "wrangler": "^4.173.1"

@@ -58,7 +58,8 @@ function fail(e) {
   else notify(e.message);
 }
 function modal(title, body) {
-  dialog.innerHTML = `<div class="bar"><h2>${title}</h2>${btn("Close", "close")}</div>${body}<div role="alert" class="error"></div>`;
+  dialog.innerHTML = `<div class="bar"><h2 id="dialog-title">${title}</h2>${btn("Close", "close")}</div>${body}<div role="alert" class="error"></div>`;
+  dialog.setAttribute("aria-labelledby", "dialog-title");
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
@@ -84,12 +85,23 @@ function render() {
  ${rows.length ? `<div class="filters">${["All", "Draft", "Awaiting", "Changes requested", "Approved"].map((s) => btn(s, "filter:" + s, filter === s ? "active" : "")).join("")}</div>` : ""}
  <section class="panel">${visible.map((r) => btn(`<small>#${r.number}</small><span><strong>${esc(r.title)}</strong><br><span class="muted">${esc(r.client)} · ${r.source}</span></span><strong>${money(r)}</strong>${badge(r)}<span>→</span>`, "open:" + r.id, "row")).join("") || `<div class="empty"><h3>${rows.length ? "No matching orders" : "Your first draft will appear here"}</h3><p>${rows.length ? "Choose a different status." : "This desk updates automatically when Claude creates a draft."}</p></div>`}</section><p class="muted">Private to this browser · Save your access link under Workspace. Use fictional data for this demo.</p>`;
 }
+let refreshId = 0;
 async function refresh() {
+  const requestId = ++refreshId;
   const next = await api({ action: "list" });
+  if (requestId !== refreshId) return;
   if (JSON.stringify(next) !== JSON.stringify(desk)) {
-    if (desk && next.orders.length > desk.orders.length) filter = "All";
+    const arrived = desk && next.orders.length > desk.orders.length;
+    if (arrived) filter = "All";
     desk = next;
     render();
+    if (dialog.open && arrived && dialog.querySelector('[data-act="prompt"]')) {
+      dialog.close();
+      notify("New draft received. Open it to review the terms.");
+    } else if (dialog.open && dialog.querySelector('[data-act="withdraw"]')) {
+      const updated = desk.orders.find((o) => o.id === current.id);
+      if (updated && updated.version !== current.version) openOrder(updated);
+    }
   }
 }
 function summary(r) {
@@ -97,13 +109,16 @@ function summary(r) {
 }
 function openOrder(r = {}) {
   current = r;
+  const historyButton = r.hasRevisions
+    ? btn("Revision history", "history")
+    : "";
   if (["Awaiting", "Approved"].includes(r.status)) {
     const url =
       location.origin + "/#review/" + desk.space + "/" + r.id + "/" + r.token;
     return modal(
       "Change order #" + r.number,
       summary(r) +
-        `<label>Client link<input readonly id="link" value="${url}"></label><p>Anyone with this link can view the order and submit the first decision.</p><div class="actions">${r.status === "Awaiting" ? btn("Withdraw & edit", "withdraw") : ""}${btn("Preview", "preview")}${btn("Copy link", "copy", "primary")}</div>`,
+        `<label>Client link<input readonly id="link" value="${url}"></label><p>${r.status === "Approved" ? "Approved and locked. Anyone with this link can view and print the record." : "Anyone with this link can view the order and submit the first decision."}</p><div class="actions">${historyButton}${r.status === "Awaiting" ? btn("Withdraw & edit", "withdraw") : ""}${btn("Preview", "preview")}${btn("Copy link", "copy", "primary")}</div>`,
     );
   }
   const input = (label, k, max) =>
@@ -111,7 +126,7 @@ function openOrder(r = {}) {
   modal(
     r.id ? "Edit order #" + r.number : "New change order",
     `
- ${r.by ? `<div class="note">Feedback from ${esc(r.by)}\n${esc(r.note)}</div>` : ""}
+ ${r.by ? `<div class="note">Feedback from ${esc(r.by)}\n${esc(r.note)}</div>` : ""}${historyButton}
  <form id="edit">${input("Client", "client", 80)}${input("Order title", "title", 100)}
  <label>Additional scope<textarea name="scope" required maxlength="2400">${esc(r.scope)}</textarea></label>
  <div class="pair"><label>Currency<select name="currency">${["USD", "INR", "EUR", "GBP", "AUD", "CAD"].map((c) => `<option ${c === r.currency ? "selected" : ""}>${c}</option>`).join("")}</select></label>
@@ -167,6 +182,28 @@ document.addEventListener("click", async (e) => {
     if (a === "new") openOrder();
     if (a === "sample") openOrder(sample);
     if (a === "print") window.print();
+    if (a === "history") {
+      if (dialog.querySelector(".history")) {
+        dialog.querySelector(".history").remove();
+        button.textContent = "Revision history";
+        return;
+      }
+      const revisions = await api({ action: "history", id: current.id });
+      if (!button.isConnected) return;
+      const panel = document.createElement("section");
+      panel.className = "history";
+      panel.innerHTML =
+        "<h3>Previous change requests</h3>" +
+        revisions
+          .map(
+            (r) =>
+              `<div class="note"><strong>${esc(r.by)} · ${new Date(r.updated).toLocaleString()}</strong>\n${esc(r.note)}</div><details><summary>Previous terms · ${money(r)}</summary><div class="wrap">${esc(r.client)} · ${esc(r.title)}\n${esc(r.scope)}\n${esc(r.timeline)}</div></details>`,
+          )
+          .join("");
+      button.after(panel);
+      button.textContent = "Hide history";
+      panel.scrollIntoView({ block: "nearest" });
+    }
     if (a === "preview") window.open($("#link").value, "_blank", "noopener");
     if (a === "withdraw") {
       openOrder(
@@ -214,7 +251,12 @@ async function start() {
     else notify("Open the browser where you connected Claude.");
   }
   setInterval(() => {
-    if (!document.hidden && !dialog.open) refresh().catch(fail);
+    if (
+      !document.hidden &&
+      (!dialog.open ||
+        dialog.querySelector('[data-act="prompt"],[data-act="withdraw"]'))
+    )
+      refresh().catch(fail);
   }, 6000);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) refresh().catch(fail);
