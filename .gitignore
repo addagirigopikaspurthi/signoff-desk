@@ -1,0 +1,9 @@
+node_modules/
+.wrangler/
+.dev.vars*
+.env*
+qa-*
+*.log
+Signoff-Walkthrough.mp4
+*.zip
+Submission-private.md

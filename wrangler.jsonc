@@ -1,0 +1,11 @@
+{
+  "name": "signoff-desk",
+  "main": "worker.js",
+  "compatibility_date": "2026-06-01",
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "durable_objects": {
+    "bindings": [{ "name": "DESKS", "class_name": "Desk" }],
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Desk"] }],
+  "observability": { "enabled": false },
+}

@@ -1,0 +1,19 @@
+{
+  "name": "signoff-desk",
+  "version": "1.0.0",
+  "description": "Client approvals for extra work, drafted via Claude MCP",
+  "scripts": {
+    "test": "node test.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "devDependencies": {
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.2",
+    "wrangler": "^4.173.1"
+  }
+}
